@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PirateIB Style • IB Physics HL Paired Study</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0B0E14',
+            surface: '#131822',
+            surfaceHover: '#19202D',
+            borderSubtle: '#1F2937',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0B0E14;
+      color: #F3F4F6;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom sleek scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0E14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1F2937;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #374151;
+    }
+
+    /* Subtle shake animation on wrong answer */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    /* Smooth fade-in for reveals */
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-reveal {
+      animation: fadeSlideDown 0.22s ease-out forwards;
+    }
+
+    /* Nuclear isotope stacked sub/sup helper */
+    .nuclide {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: middle;
+      text-align: right;
+      line-height: 0.95;
+      font-size: 0.72em;
+      font-family: 'JetBrains Mono', monospace;
+      margin-right: 1px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0B0E14] text-gray-100 selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-[#0B0E14]/90 backdrop-blur-md border-b border-[#1F2937]">
+    <div class="max-w-[1520px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand / Breadcrumb -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 border border-cyan-500/30 flex items-center justify-center shrink-0 shadow-lg shadow-cyan-500/5">
+          <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-sm sm:text-base tracking-tight text-white truncate">Physics HL • 2025</span>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              Paired Speedrun
+            </span>
+          </div>
+          <p class="text-[11px] text-gray-400 truncate hidden sm:block">2-by-2 Identical-Logic Mastery • Easiest → Hardest</p>
+        </div>
+      </div>
+
+      <!-- Center Progress Pill -->
+      <div class="flex items-center gap-3 bg-[#131822] border border-[#1F2937] px-3.5 py-1.5 rounded-full">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="header-progress-text" class="text-xs sm:text-sm font-semibold font-mono text-gray-200">0 / 23 Sets Mastered</span>
+        </div>
+        <div class="hidden sm:block w-24 h-2 bg-[#0B0E14] rounded-full overflow-hidden border border-[#1F2937]">
+          <div id="header-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Filter Toggle -->
+        <button id="filter-toggle-btn" onclick="toggleFilter()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-[#131822] hover:bg-[#19202D] text-gray-300 border border-[#1F2937] transition flex items-center gap-1.5" title="Filter unfinished sets">
+          <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+          </svg>
+          <span id="filter-label" class="hidden md:inline">Show All</span>
+        </button>
+
+        <!-- Data Booklet Modal Button -->
+        <button onclick="openModal('booklet-modal')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 transition flex items-center gap-1.5 shadow-sm">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+          </svg>
+          <span>Data Booklet</span>
+        </button>
+
+        <!-- Reset Button -->
+        <button onclick="openModal('reset-modal')" class="p-2 rounded-xl text-gray-400 hover:text-rose-400 bg-[#131822] hover:bg-[#19202D] border border-[#1F2937] transition" title="Reset progress">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- MOBILE TOPIC TABS (Visible < lg) -->
+    <div id="mobile-topic-tabs" class="lg:hidden flex overflow-x-auto gap-2 px-4 py-2.5 border-t border-[#1F2937] bg-[#0B0E14]">
+      <!-- Populated by JS -->
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="max-w-[1520px] w-full mx-auto flex-1 flex">
+
+    <!-- DESKTOP LEFT SIDEBAR -->
+    <aside class="hidden lg:flex flex-col w-80 shrink-0 border-r border-[#1F2937] bg-[#0B0E14] sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto p-4 justify-between">
+      <div>
+        <div class="px-2 mb-3 flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Study Roadmap (Easy → Hard)</span>
+        </div>
+        <nav id="desktop-sidebar-nav" class="space-y-2">
+          <!-- Populated by JS -->
+        </nav>
+      </div>
+
+      <!-- How It Works Box -->
+      <div class="mt-6 p-3.5 rounded-2xl bg-[#131822] border border-[#1F2937] text-xs text-gray-400 space-y-2">
+        <div class="font-semibold text-gray-200 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+          <span>How to Speedrun</span>
+        </div>
+        <p class="leading-relaxed">
+          <strong class="text-cyan-400">1. Q1 (Blue):</strong> Attempt or reveal the <span class="text-gray-200">3-Line Recipe</span> to learn the exact solving pattern.
+        </p>
+        <p class="leading-relaxed">
+          <strong class="text-emerald-400">2. Q2 (Green):</strong> Solve the identical-logic twin solo using the exact same steps.
+        </p>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 min-w-0 px-4 sm:px-8 py-6 sm:py-8">
+      <!-- Topic Header & Cheat Card Container -->
+      <div id="topic-header-container" class="mb-6"></div>
+
+      <!-- Paired Sets Container -->
+      <div id="sets-container" class="space-y-8"></div>
+
+      <!-- Bottom Topic Navigation -->
+      <div id="bottom-nav-container" class="mt-10 pt-6 border-t border-[#1F2937] flex items-center justify-between gap-4"></div>
+    </main>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="bg-[#131822] border border-cyan-500/40 text-gray-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-medium">
+      <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+      </svg>
+      <span id="toast-message">Copied prompt to clipboard!</span>
+    </div>
+  </div>
+
+  <!-- DATA BOOKLET MODAL -->
+  <div id="booklet-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" onclick="closeModalOnBackdrop(event, 'booklet-modal')">
+    <div class="bg-[#131822] border border-[#1F2937] rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto shadow-2xl p-5 sm:p-6 animate-reveal">
+      <div class="flex items-center justify-between pb-4 border-b border-[#1F2937]">
+        <div>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span>IB Physics Data Booklet • Quick Constants</span>
+            <span class="px-2 py-0.5 text-[11px] rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-mono">Themes D & E</span>
+          </h3>
+          <p class="text-xs text-gray-400 mt-0.5">Essential constants & formulas for all 6 test topics</p>
+        </div>
+        <button onclick="closeModal('booklet-modal')" class="p-1.5 rounded-xl text-gray-400 hover:text-white hover:bg-[#19202D] transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-5 text-sm">
+        <!-- Fundamental Constants -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-cyan-400 mb-2.5">Fundamental Constants</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 font-mono text-xs">
+            <div class="p-3 rounded-xl bg-[#0B0E14] border border-[#1F2937] flex justify-between items-center">
+              <span class="text-gray-400">Planck constant (h)</span>
+              <span class="text-white font-semibold">6.63 × 10⁻³⁴ J s</span>
+            </div>
+            <div class="p-3 rounded-xl bg-[#0B0E14] border border-[#1F2937] flex justify-between items-center">
+              <span class="text-gray-400">Speed of light (c)</span>
+              <span class="text-white font-semibold">3.00 × 10⁸ m s⁻¹</span>
+            </div>
+            <div class="p-3 rounded-xl bg-[#0B0E14] border border-[#1F2937] flex justify-between items-center">
+              <span class="text-gray-400">Elementary charge (e)</span>
+              <span class="text-white font-semibold">1.60 × 10⁻¹⁹ C</span>
+            </div>
+            <div class="p-3 rounded-xl bg-[#0B0E14] border border-[#1F2937] flex justify-between items-center">
+              <span class="text-gray-400">Unified mass unit (u)</span>
+              <span class="text-emerald-400 font-semibold">931.5 MeV c⁻²</span>
+            </div>
+            <div class="p-3 rounded-xl bg-[#0B0E14] border border-[#1F2937] flex justify-between items-center">
+              <span class="text-gray-400">1 eV in Joules</span>
+              <span class="text-white font-semibold">1.60 × 10⁻¹⁹ J</span>
+            </div>
+            <div class="p-3 rounded-xl bg-[#0B0E14] border border-[#1F2937] flex justify-between items-center">
+              <span class="text-gray-400">Fermi radius (R₀)</span>
+              <span class="text-white font-semibold">1.20 × 10⁻¹⁵ m</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Core Equations -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2.5">Key Equations by Topic</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 font-mono text-xs">
+            <div class="p-3 rounded-xl bg-[#0B0E14] border border-[#1F2937]">
+              <div class="text-gray-400 text-[11px] font-sans mb-1">E.1 Atom & Radius</div>
+              <div class="text-gray-100">ΔE = hf = hc / λ</div>
+              <div class="text-gray-100 mt-0.5">R = R₀ A^(1/3)</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[#0B0E14] border border-[#1F2937]">
+              <div class="text-gray-400 text-[11px] font-sans mb-1">E.2 Quantum (HL)</div>
+              <div class="text-gray-100">E_k,max = hf − Φ = eV_s</div>
+              <div class="text-gray-100 mt-0.5">λ = h / p = h / mv</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[#0B0E14] border border-[#1F2937]">
+              <div class="text-gray-400 text-[11px] font-sans mb-1">E.3 & E.4 Nuclear</div>
+              <div class="text-gray-100">N = N₀ e^(−λt)  |  T₁/₂ = ln2 / λ</div>
+              <div class="text-gray-100 mt-0.5">E = Δm c²</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[#0B0E14] border border-[#1F2937]">
+              <div class="text-gray-400 text-[11px] font-sans mb-1">D.3 & D.4 Fields & Induction</div>
+              <div class="text-gray-100">F = qvB sinθ = BIL sinθ</div>
+              <div class="text-gray-100 mt-0.5">Φ = BA cosθ  |  ε = −N(ΔΦ/Δt) = BvL</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESET CONFIRMATION MODAL -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" onclick="closeModalOnBackdrop(event, 'reset-modal')">
+    <div class="bg-[#131822] border border-[#1F2937] rounded-2xl max-w-md w-full p-6 shadow-2xl animate-reveal">
+      <h3 class="text-lg font-bold text-white">Reset All Study Progress?</h3>
+      <p class="text-sm text-gray-400 mt-2">This will clear all answered questions and mastery checkmarks across all 23 sets so you can do a fresh morning speedrun.</p>
+      <div class="mt-5 flex justify-end gap-3">
+        <button onclick="closeModal('reset-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#0B0E14] hover:bg-[#19202D] text-gray-300 border border-[#1F2937] transition">Cancel</button>
+        <button onclick="resetAllProgress()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 transition">Yes, Reset Progress</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // COMPLETE STUDY DATA: ALL 6 TOPICS, 23 PAIRED SETS (46 QUESTIONS TOTAL)
+    // =========================================================================
+    const TOPICS = [
+      {
+        id: 'e1',
+        code: 'E.1',
+        title: 'Structure of the Atom',
+        difficultyLabel: 'Easiest • Chem HL Overlap',
+        difficultyColor: 'emerald',
+        cheatSummary: 'Electrons live on fixed negative energy rungs (in eV). Jumping DOWN spits out a photon (ΔE = hf = hc/λ); jumping UP requires absorbing a photon matching the EXACT gap between two levels. Bigger energy jump = higher frequency = shorter wavelength. Nuclear radius scales as R = R₀A^(1/3), while nuclear density is constant for ALL nuclei.',
+        sets: [
+          {
+            id: '1.1',
+            title: 'Energy Level Jumps & Photon Absorption',
+            q1: {
+              bankRef: 'Bank E.1, Q9',
+              prompt: `An electron in the ground state (n = 1, E = −13.6 eV) of a hydrogen atom absorbs 12.09 eV of energy. The energy levels are:<br>
+              <span class="inline-block mt-2 px-3 py-1.5 rounded-lg bg-[#0B0E14] border border-[#1F2937] font-mono text-xs text-cyan-300">n = 1: −13.6 eV &nbsp;|&nbsp; n = 2: −3.40 eV &nbsp;|&nbsp; n = 3: −1.51 eV &nbsp;|&nbsp; n = 4: −0.85 eV</span><br>
+              <span class="inline-block mt-2">Which state does the electron end up in?</span>`,
+              options: [
+                'Ground state (n = 1)',
+                'First excited state (n = 2)',
+                'Second excited state (n = 3)',
+                'Third excited state (n = 4)'
+              ],
+              correctIndex: 2,
+              recipe: [
+                '1. Add absorbed energy to starting energy: −13.6 eV + 12.09 eV = −1.51 eV.',
+                '2. Match −1.51 eV to the list: that is level n = 3.',
+                '3. Watch the naming trap: n = 1 is ground, n = 2 is 1st excited, so n = 3 is the SECOND excited state!'
+              ],
+              wrongHint: 'Add +12.09 eV to −13.6 eV to find the new energy level, and remember n = 2 is the 1st excited state!'
+            },
+            q2: {
+              prompt: `An electron in the first excited state (n = 2, E = −3.40 eV) of a hydrogen atom absorbs 2.55 eV of energy. Using the same energy levels:<br>
+              <span class="inline-block mt-2 px-3 py-1.5 rounded-lg bg-[#0B0E14] border border-[#1F2937] font-mono text-xs text-emerald-300">n = 1: −13.6 eV &nbsp;|&nbsp; n = 2: −3.40 eV &nbsp;|&nbsp; n = 3: −1.51 eV &nbsp;|&nbsp; n = 4: −0.85 eV</span><br>
+              <span class="inline-block mt-2">Which state does the electron end up in?</span>`,
+              options: [
+                'Ground state (n = 1)',
+                'First excited state (n = 2)',
+                'Second excited state (n = 3)',
+                'Third excited state (n = 4)'
+              ],
+              correctIndex: 3,
+              wrongHint: 'Do −3.40 eV + 2.55 eV = −0.85 eV (which is n = 4). Count excited states starting from n = 2 as the 1st!'
+            }
+          },
+          {
+            id: '1.2',
+            title: 'Counting Possible Emission Spectral Lines',
+            q1: {
+              bankRef: 'Bank E.1, Q3',
+              prompt: `An electron in a hydrogen atom is excited from the ground state (n = 1) up to the <strong>n = 4</strong> energy level. What is the total number of different photon frequencies that can be observed in the emission spectrum as electrons return to the ground state?`,
+              options: ['12', '6', '4', '3'],
+              correctIndex: 1,
+              recipe: [
+                '1. Every downward jump between any two levels produces one distinct photon frequency.',
+                '2. Use the handshake formula: Lines = n(n − 1) / 2.',
+                '3. Plug in n = 4: 4 × 3 / 2 = 6 possible frequencies (3+2+1 = 6).'
+              ],
+              wrongHint: 'Count every possible downward arrow between pairs of levels from n = 4 down to n = 1 using n(n − 1)/2.'
+            },
+            q2: {
+              prompt: `An electron in a hydrogen atom is excited from the ground state (n = 1) up to the <strong>n = 5</strong> energy level. What is the total number of different photon frequencies that can be observed in the emission spectrum as electrons return to the ground state?`,
+              options: ['4', '5', '9', '10'],
+              correctIndex: 3,
+              wrongHint: 'Apply the exact same formula n(n − 1) / 2 with n = 5 (or add 4 + 3 + 2 + 1).'
+            }
+          },
+          {
+            id: '1.3',
+            title: 'Ranking Wavelengths from Energy Level Arrows',
+            q1: {
+              bankRef: 'Bank E.1, Q5',
+              prompt: `Four downward electron transitions emit photons with wavelengths λ₁, λ₂, λ₃, and λ₄:<br>
+              <div class="mt-2 space-y-1 text-xs font-mono text-gray-300 bg-[#0B0E14] p-3 rounded-xl border border-[#1F2937]">
+                <div>• <strong>λ₁</strong> = tiny jump between two top levels (smallest energy gap)</div>
+                <div>• <strong>λ₂</strong> = huge jump from top level all the way to ground (largest energy gap)</div>
+                <div>• <strong>λ₃</strong> = jump from second-highest level to ground (2nd-largest gap)</div>
+                <div>• <strong>λ₄</strong> = jump from middle level to ground (3rd-largest gap)</div>
+              </div>
+              <span class="inline-block mt-2">Which option lists these wavelengths in <strong>DECREASING</strong> order (longest wavelength to shortest)?</span>`,
+              options: [
+                'λ₁, λ₂, λ₃, λ₄',
+                'λ₄, λ₃, λ₂, λ₁',
+                'λ₁, λ₄, λ₃, λ₂',
+                'λ₂, λ₃, λ₄, λ₁'
+              ],
+              correctIndex: 2,
+              recipe: [
+                '1. Photon energy and wavelength are inversely proportional: ΔE = hc / λ.',
+                '2. Smallest energy gap (ΔE) = LONGEST wavelength (λ).',
+                '3. Rank gaps from smallest to largest: ΔE₁ < ΔE₄ < ΔE₃ < ΔE₂ → so λ₁ > λ₄ > λ₃ > λ₂.'
+              ],
+              wrongHint: 'Since ΔE = hc/λ, smaller energy jump means LONGER wavelength. Start with the smallest energy gap!'
+            },
+            q2: {
+              prompt: `Three downward nuclear transitions emit gamma photons K, L, and M between energy levels:<br>
+              <div class="mt-2 space-y-1 text-xs font-mono text-gray-300 bg-[#0B0E14] p-3 rounded-xl border border-[#1F2937]">
+                <div>• <strong>Transition K:</strong> drops from 5.1 MeV to 3.1 MeV</div>
+                <div>• <strong>Transition L:</strong> drops from 4.7 MeV to 1.1 MeV</div>
+                <div>• <strong>Transition M:</strong> drops from 3.1 MeV to 1.1 MeV</div>
+              </div>
+              <span class="inline-block mt-2">Which option lists the emitted photon wavelengths in <strong>DECREASING</strong> order (longest wavelength to shortest)?</span>`,
+              options: [
+                'λ_K = λ_M > λ_L',
+                'λ_L > λ_K = λ_M',
+                'λ_K > λ_L > λ_M',
+                'λ_M > λ_K > λ_L'
+              ],
+              correctIndex: 0,
+              wrongHint: 'Subtract the energies first: ΔE_K = 2.0 MeV, ΔE_L = 3.6 MeV, ΔE_M = 2.0 MeV. Smaller ΔE = longer λ!'
+            }
+          },
+          {
+            id: '1.4',
+            title: 'Nuclear Radius & Constant Nuclear Density',
+            q1: {
+              bankRef: 'Bank E.1, Q7',
+              prompt: `The nucleon (mass) numbers of elements X and Y are <strong>A</strong> and <strong>8A</strong> respectively. Their nuclear radii are R_X and R_Y, and their nuclear densities are ρ_X and ρ_Y. What are the ratios <strong>R_Y / R_X</strong> and <strong>ρ_Y / ρ_X</strong>? <span class="text-xs text-gray-400 font-mono">(Hint: R = R₀ A^(1/3))</span>`,
+              options: [
+                'R_Y / R_X = 2,   ρ_Y / ρ_X = 1',
+                'R_Y / R_X = 8,   ρ_Y / ρ_X = 2',
+                'R_Y / R_X = 2,   ρ_Y / ρ_X = 2',
+                'R_Y / R_X = 8,   ρ_Y / ρ_X = 1'
+              ],
+              correctIndex: 0,
+              recipe: [
+                '1. Radius depends on cube root of A: R_Y / R_X = (8A / A)^(1/3) = ∛8 = 2.',
+                '2. Volume scales as R³ ∝ A, and mass also scales as A, so density (mass/volume) is constant!',
+                '3. All nuclei have the exact same density, so ρ_Y / ρ_X = 1.'
+              ],
+              wrongHint: 'Take the cube root of 8 for the radius ratio, and remember all atomic nuclei have identical density!'
+            },
+            q2: {
+              prompt: `The nucleon (mass) numbers of elements P and Q are <strong>A</strong> and <strong>27A</strong> respectively. Their nuclear radii are R_P and R_Q, and their nuclear densities are ρ_P and ρ_Q. What are the ratios <strong>R_Q / R_P</strong> and <strong>ρ_Q / ρ_P</strong>?`,
+              options: [
+                'R_Q / R_P = 27,   ρ_Q / ρ_P = 1',
+                'R_Q / R_P = 3,   ρ_Q / ρ_P = 1',
+                'R_Q / R_P = 3,   ρ_Q / ρ_P = 3',
+                'R_Q / R_P = 9,   ρ_Q / ρ_P = 1'
+              ],
+              correctIndex: 1,
+              wrongHint: 'Take the cube root of 27 (∛27 = 3) for R_Q / R_P, and remember nuclear density never changes!'
+            }
+          }
+        ]
+      },
+      {
+        id: 'e4',
+        code: 'E.4',
+        title: 'Nuclear Fission',
+        difficultyLabel: 'Easy • Reactor Vocab + Balancing',
+        difficultyColor: 'emerald',
+        cheatSummary: 'Fission splits a heavy nucleus (like ²³⁵U) hit by a slow neutron into two medium-sized fragments + 2 or 3 neutrons. Top numbers (mass A) and bottom numbers (protons Z) must sum equally on both sides. Reactor parts: Moderator slows neutrons down; Control rods absorb extra neutrons; Heat exchanger transfers thermal energy to boil water for steam.',
+        sets: [
+          {
+            id: '2.1',
+            title: 'Identifying Fission Reactions & Balancing Numbers',
+            q1: {
+              bankRef: 'Bank E.4, Q1',
+              prompt: `A nuclear reactor converts nuclear energy into electrical energy. Which of the following reactions best describes the primary fission reaction in a nuclear reactor?`,
+              options: [
+                '²³⁴₉₀Th → ⁰₋₁β + ²³⁴₉₁Pa + ν̄',
+                '²³²₉₂U → ²²⁸₉₀Th + ⁴₂α',
+                '²³⁵₉₂U + ¹₀n → ⁹⁰₃₆Kr + ¹⁴³₅₆Ba + 3 ¹₀n',
+                '¹⁴₆C → ⁷₃Li + ⁷₃Li'
+              ],
+              correctIndex: 2,
+              recipe: [
+                '1. Fission requires a slow neutron (¹₀n) hitting a heavy nucleus like Uranium-235.',
+                '2. It splits into two medium daughter nuclei + extra neutrons (2 or 3 ¹₀n) to sustain a chain reaction.',
+                '3. Check conservation: top numbers 235 + 1 = 90 + 143 + 3(1) = 236. Match!'
+              ],
+              wrongHint: 'Look for a heavy Uranium-235 nucleus absorbing 1 neutron and splitting into two smaller nuclei plus 3 neutrons.'
+            },
+            q2: {
+              prompt: `In a nuclear fission reactor, a Uranium-235 nucleus absorbs one neutron and splits into Barium-144 (Z = 56), Krypton-89 (Z = 36), and some neutrons:<br>
+              <div class="mt-2 px-3 py-2 rounded-xl bg-[#0B0E14] border border-[#1F2937] font-mono text-xs text-emerald-300">²³⁵₉₂U + ¹₀n → ¹⁴⁴₅₆Ba + ⁸⁹₃₆Kr + x(¹₀n)</div>
+              <span class="inline-block mt-2">How many neutrons (<strong>x</strong>) are released, and why is this reaction called fission?</span>`,
+              options: [
+                'x = 2; light nuclei join together',
+                'x = 3; a heavy nucleus splits into lighter nuclei',
+                'x = 3; a nucleus emits an alpha particle',
+                'x = 1; a heavy nucleus splits into lighter nuclei'
+              ],
+              correctIndex: 1,
+              wrongHint: 'Balance the top mass numbers: 235 + 1 = 236 on left. Right side has 144 + 89 = 233, so 236 − 233 = 3 neutrons!'
+            }
+          },
+          {
+            id: '2.2',
+            title: 'Nuclear Reactor Components',
+            q1: {
+              bankRef: 'Bank E.4, Q4 & Q5',
+              prompt: `In a nuclear reactor, what is the name given to the material used to <strong>slow down neutrons</strong> in order to cause successful fissions?`,
+              options: [
+                'Control rod',
+                'Moderator',
+                'Heat exchanger',
+                'Chain reaction'
+              ],
+              correctIndex: 1,
+              recipe: [
+                '1. Fast neutrons bounce off U-235 without splitting it; they must be slowed into thermal neutrons.',
+                '2. The MODERATOR (water or graphite) slows neutrons via elastic collisions.',
+                '3. Don’t confuse with Control Rods (boron/cadmium), which ABSORB neutrons to stop/slow the reaction rate.'
+              ],
+              wrongHint: 'Control rods absorb neutrons; the material that slows them down is the Moderator.'
+            },
+            q2: {
+              prompt: `Which of the following <strong>INCORRECTLY</strong> matches a component of a nuclear power plant with its function?`,
+              options: [
+                'Heat exchanger — Transfers thermal energy to produce steam',
+                'Moderator — Slows down electrons',
+                'Control rods — Absorbs excess neutrons to control reaction rate',
+                'Shielding — Prevents leakage of radiation'
+              ],
+              correctIndex: 1,
+              wrongHint: 'Read every word carefully! Does the moderator slow down ELECTRONS or NEUTRONS?'
+            }
+          },
+          {
+            id: '2.3',
+            title: 'Fission vs. Fusion & Binding Energy Curve',
+            q1: {
+              bankRef: 'Bank E.4, Q2 & Q9',
+              prompt: `Which statement describes a possible <strong>nuclear fusion</strong> reaction?`,
+              options: [
+                'Hydrogen nuclei join together to form a helium nucleus.',
+                'A helium nucleus splits into hydrogen nuclei.',
+                'Uranium nuclei split and produce high-energy neutrons causing a chain reaction.',
+                'A heavy nucleus emits beta radiation.'
+              ],
+              correctIndex: 0,
+              recipe: [
+                '1. FUSION = fusing/joining two very light nuclei (like hydrogen isotopes) into a heavier nucleus (helium).',
+                '2. FISSION = splitting one heavy nucleus (uranium) into lighter pieces.',
+                '3. Both move toward the middle of the periodic table (iron-56) to release energy.'
+              ],
+              wrongHint: 'Fusion means fusing light nuclei together (like hydrogen into helium in the Sun).'
+            },
+            q2: {
+              prompt: `In BOTH nuclear fission (splitting heavy nuclei) and nuclear fusion (joining light nuclei), energy is released because the product nuclei are more stable than the reactants. How does the <strong>binding energy per nucleon</strong> change in each process?`,
+              options: [
+                'Fission: increases   |   Fusion: increases',
+                'Fission: decreases   |   Fusion: increases',
+                'Fission: decreases   |   Fusion: decreases',
+                'Fission: increases   |   Fusion: decreases'
+              ],
+              correctIndex: 0,
+              wrongHint: 'Higher binding energy per nucleon = more stable nucleus. Both reactions release energy by making MORE stable products!'
+            }
+          }
+        ]
+      },
+      {
+        id: 'e3',
+        code: 'E.3',
+        title: 'Radioactive Decay',
+        difficultyLabel: 'Med-Easy • Predictable Patterns',
+        difficultyColor: 'cyan',
+        cheatSummary: 'Alpha (⁴₂He) drops A by 4 and Z by 2 (stopped by paper). Beta-minus (⁰₋₁e) keeps A unchanged and increases Z by 1 (stopped by thin aluminum). Gamma (⁰₀γ) changes neither A nor Z (needs thick lead). Every half-life (T₁/₂) cuts both activity A and remaining undecayed nuclei N in half.',
+        sets: [
+          {
+            id: '3.1',
+            title: 'Balancing Decay Chains (Alpha & Beta)',
+            q1: {
+              bankRef: 'Bank E.3, Q8',
+              prompt: `A nuclide of radioactive element Q is represented as <strong>²³⁴₉₀Q</strong>. The nuclide undergoes <strong>TWO negative beta (β⁻) decays</strong> and <strong>ONE alpha (α) decay</strong>. Which representation gives the final daughter nuclide R?`,
+              options: [
+                '²³⁴₉₀R',
+                '²³²₉₂R',
+                '²³⁰₉₀R',
+                '²³⁰₉₂R'
+              ],
+              correctIndex: 2,
+              recipe: [
+                '1. Each β⁻ decay: top number A changes by 0; bottom number Z goes UP by +1. Two β⁻ → A + 0, Z + 2.',
+                '2. One α decay (⁴₂He): top number A goes DOWN by −4; bottom number Z goes DOWN by −2.',
+                '3. Net change: A = 234 − 4 = 230; Z = 90 + 2 − 2 = 90 → ²³⁰₉₀R.'
+              ],
+              wrongHint: 'Track top (A) and bottom (Z) separately: two β⁻ give (+0, +2), and one α gives (−4, −2).'
+            },
+            q2: {
+              prompt: `A nuclide of radioactive thorium is represented as <strong>²³²₉₀Th</strong>. The nuclide undergoes <strong>ONE alpha (α) decay</strong> followed by <strong>TWO negative beta (β⁻) decays</strong>. Which representation gives the final daughter nuclide X?`,
+              options: [
+                '²²⁸₉₀X',
+                '²²⁸₈₈X',
+                '²³⁰₉₀X',
+                '²²⁸₉₂X'
+              ],
+              correctIndex: 0,
+              wrongHint: 'Start at (232, 90). Subtract (4, 2) for alpha → (228, 88). Then add (0, +2) for two beta-minus decays!'
+            }
+          },
+          {
+            id: '3.2',
+            title: 'Radiation Absorption & Background Count',
+            q1: {
+              bankRef: 'Bank E.3, Q3',
+              prompt: `A radiation detector placed near a radioactive source records a count rate of <strong>720 Bq</strong>. When a sheet of <strong>thick paper</strong> is placed between the source and detector, the count rate drops to <strong>18 Bq</strong>. What is the most likely explanation?`,
+              options: [
+                'Only alpha particles are emitted; the remaining 18 Bq is background radiation.',
+                'An equal number of alpha and beta particles are emitted.',
+                'Only beta particles are emitted.',
+                'Only gamma rays are emitted.'
+              ],
+              correctIndex: 0,
+              recipe: [
+                '1. Thick paper ONLY stops alpha (α) particles; beta and gamma pass right through paper.',
+                '2. Since almost all radiation stopped (720 → 18 Bq), the source is emitting ONLY alpha particles.',
+                '3. Detectors never read pure 0 Bq in a lab because of natural background radiation (~18 Bq).'
+              ],
+              wrongHint: 'Paper blocks alpha particles completely, and a tiny ~18 Bq reading left over is always natural background radiation.'
+            },
+            q2: {
+              prompt: `A detector placed near a radioactive sample records <strong>540 Bq</strong>. When a sheet of <strong>thick paper</strong> is inserted, the count rate stays at <strong>538 Bq</strong>. When a <strong>3 mm sheet of aluminum</strong> is inserted, the count rate drops to <strong>15 Bq</strong>. What type of radiation is the sample emitting?`,
+              options: [
+                'Only alpha particles.',
+                'Only beta particles (with 15 Bq background radiation).',
+                'Only gamma rays.',
+                'Equal numbers of alpha and gamma particles.'
+              ],
+              correctIndex: 1,
+              wrongHint: 'Paper did NOT stop it (so no alpha), and thin aluminum stopped everything down to background (15 Bq)!'
+            }
+          },
+          {
+            id: '3.3',
+            title: 'Half-Life & Remaining Activity / Mass',
+            q1: {
+              bankRef: 'Bank E.3, Q11',
+              prompt: `The activity of a 100% pure radioactive sample is <strong>1.0 × 10⁶ Bq</strong>. What is the activity of the sample after <strong>20% of its original nuclei have decayed</strong>? <span class="text-xs text-gray-400">(Hint: Activity A is directly proportional to undecayed nuclei N remaining!)</span>`,
+              options: [
+                '0.2 × 10⁶ Bq',
+                '0.4 × 10⁶ Bq',
+                '0.6 × 10⁶ Bq',
+                '0.8 × 10⁶ Bq'
+              ],
+              correctIndex: 3,
+              recipe: [
+                '1. Activity A = λN, so activity is proportional to the fraction of nuclei REMAINING (not decayed!).',
+                '2. If 20% have decayed, then 100% − 20% = 80% (0.80) remain undecayed.',
+                '3. Remaining activity = 0.80 × (1.0 × 10⁶ Bq) = 0.8 × 10⁶ Bq.'
+              ],
+              wrongHint: 'Careful: 20% DECAYED means 80% is still remaining! Multiply initial activity by 0.80.'
+            },
+            q2: {
+              prompt: `A pure radioactive sample has an initial activity of <strong>4.0 × 10⁵ Bq</strong> and a half-life of <strong>6.0 hours</strong>. What is the activity of the sample after <strong>18 hours</strong> (three half-lives)?`,
+              options: [
+                '2.0 × 10⁵ Bq',
+                '1.0 × 10⁵ Bq',
+                '0.5 × 10⁵ Bq',
+                '0.25 × 10⁵ Bq'
+              ],
+              correctIndex: 2,
+              wrongHint: '18 hours ÷ 6 hours = 3 half-lives. Cut 4.0 × 10⁵ in half three times: 4.0 → 2.0 → 1.0 → 0.5!'
+            }
+          },
+          {
+            id: '3.4',
+            title: 'Binding Energy per Nucleon & Unit Conversion',
+            q1: {
+              bankRef: 'Bank E.3, Q4',
+              prompt: `The total binding energy of a helium-4 nucleus (<strong>⁴₂He</strong>) is <strong>28 MeV</strong>. What is its binding energy per nucleon in Joules? <span class="text-xs font-mono text-gray-400">(1 eV = 1.60 × 10⁻¹⁹ J)</span>`,
+              options: [
+                '4.5 × 10⁻¹² J',
+                '2.2 × 10⁻¹² J',
+                '1.1 × 10⁻¹² J',
+                '7.5 × 10⁻¹³ J'
+              ],
+              correctIndex: 2,
+              recipe: [
+                '1. Divide total binding energy by nucleon number A (top number = 4): 28 MeV / 4 = 7.0 MeV per nucleon.',
+                '2. Convert MeV to eV (× 10⁶): 7.0 × 10⁶ eV.',
+                '3. Convert eV to Joules (× 1.60 × 10⁻¹⁹): 7.0 × 10⁶ × 1.60 × 10⁻¹⁹ = 1.12 × 10⁻¹² J.'
+              ],
+              wrongHint: 'First divide 28 MeV by 4 nucleons (= 7 MeV), then multiply by 10⁶ × 1.60 × 10⁻¹⁹ to get Joules.'
+            },
+            q2: {
+              prompt: `The total binding energy of a carbon-12 nucleus (<strong>¹²₆C</strong>) is <strong>92.2 MeV</strong>. What is its binding energy per nucleon in Joules? <span class="text-xs font-mono text-gray-400">(1 eV = 1.60 × 10⁻¹⁹ J)</span>`,
+              options: [
+                '1.23 × 10⁻¹² J',
+                '1.48 × 10⁻¹¹ J',
+                '7.68 × 10⁻¹² J',
+                '6.15 × 10⁻¹³ J'
+              ],
+              correctIndex: 0,
+              wrongHint: 'Divide 92.2 MeV by 12 nucleons (= 7.68 MeV), then multiply by 1.60 × 10⁻¹³ J/MeV!'
+            }
+          }
+        ]
+      },
+      {
+        id: 'e2',
+        code: 'E.2',
+        title: 'Quantum Physics (HL)',
+        difficultyLabel: 'Medium • Conceptual Rules + Linear Graphs',
+        difficultyColor: 'cyan',
+        cheatSummary: 'One photon knocks out one electron. Brightness (intensity) = number of photons per second = photocurrent (does NOT change electron energy!). Color (frequency f) = energy of EACH photon (E = hf). Max kinetic energy of ejected electrons is E_k,max = hf − Φ = eV_s (where V_s is stopping voltage).',
+        sets: [
+          {
+            id: '4.1',
+            title: 'Intensity vs. Stopping Voltage & Photocurrent',
+            q1: {
+              bankRef: 'Bank E.2, Q9',
+              prompt: `A metal plate is illuminated with yellow light of intensity <strong>I₁</strong> and then with brighter yellow light of intensity <strong>I₂</strong> (where <strong>I₁ < I₂</strong>, same wavelength). Comparing the photocurrents (i₁, i₂) and stopping voltages (V₁, V₂), which is true?`,
+              options: [
+                'i₁ < i₂  and  V₁ = V₂',
+                'i₁ < i₂  and  V₁ < V₂',
+                'i₁ > i₂  and  V₁ = V₂',
+                'i₁ = i₂  and  V₁ < V₂'
+              ],
+              correctIndex: 0,
+              recipe: [
+                '1. Higher intensity (I₂ > I₁) = MORE photons hitting per second → MORE electrons emitted → higher current (i₁ < i₂).',
+                '2. Same wavelength (yellow) = SAME photon frequency f → each electron gets the exact same max kinetic energy.',
+                '3. Same kinetic energy means the exact same stopping voltage is needed: V₁ = V₂.'
+              ],
+              wrongHint: 'Brighter light (higher intensity) increases photocurrent, while same color (frequency) keeps stopping voltage identical!'
+            },
+            q2: {
+              prompt: `A metal plate is illuminated with blue light of intensity <strong>I_A</strong> and then with dimmer blue light of intensity <strong>I_B</strong> (where <strong>I_A > I_B</strong>, same wavelength). Comparing the photocurrents (i_A, i_B) and stopping voltages (V_A, V_B), which is true?`,
+              options: [
+                'i_A > i_B  and  V_A > V_B',
+                'i_A > i_B  and  V_A = V_B',
+                'i_A < i_B  and  V_A = V_B',
+                'i_A = i_B  and  V_A > V_B'
+              ],
+              correctIndex: 1,
+              wrongHint: 'Since I_A > I_B, Laser A sends more photons per second (i_A > i_B). Since both are blue light, V_A = V_B!'
+            }
+          },
+          {
+            id: '4.2',
+            title: 'Threshold Frequency & Comparing Two Metals',
+            q1: {
+              bankRef: 'Bank E.2, Q2',
+              prompt: `Electromagnetic radiation of threshold frequencies <strong>f_A < f_B</strong> just manages to eject electrons from metals A and B respectively. When both metals are illuminated with high-frequency light <strong>f</strong> (where f > f_B), how do their stopping voltages <strong>V_A</strong> and <strong>V_B</strong> compare?`,
+              options: [
+                'V_A < V_B',
+                'V_A > V_B',
+                'V_A = V_B',
+                'Insufficient information'
+              ],
+              correctIndex: 1,
+              recipe: [
+                '1. Lower threshold frequency (f_A < f_B) means Metal A holds its electrons LESS tightly (smaller work function Φ_A < Φ_B).',
+                '2. From eV_s = hf − Φ, subtracting a smaller Φ leaves MORE leftover kinetic energy.',
+                '3. More kinetic energy requires a LARGER stopping voltage: V_A > V_B.'
+              ],
+              wrongHint: 'Metal A has a lower threshold frequency, so it costs less energy to free its electrons—leaving MORE kinetic energy (higher V_A)!'
+            },
+            q2: {
+              prompt: `Metal X has a work function of <strong>Φ_X = 2.1 eV</strong> and Metal Y has a work function of <strong>Φ_Y = 3.4 eV</strong>. Both metals are illuminated with UV photons of energy <strong>4.5 eV</strong>. How do the stopping voltages V_X and V_Y compare, and what are their values?`,
+              options: [
+                'V_X < V_Y   (V_X = 1.1 V, V_Y = 2.4 V)',
+                'V_X > V_Y   (V_X = 2.4 V, V_Y = 1.1 V)',
+                'V_X = V_Y   (both 4.5 V)',
+                'V_X > V_Y   (V_X = 6.6 V, V_Y = 7.9 V)'
+              ],
+              correctIndex: 1,
+              wrongHint: 'Subtract work function from photon energy: for X, 4.5 − 2.1 = 2.4 eV → 2.4 V; for Y, 4.5 − 3.4 = 1.1 eV → 1.1 V.'
+            }
+          },
+          {
+            id: '4.3',
+            title: 'Reading the E_k vs. Frequency Graph',
+            q1: {
+              bankRef: 'Bank E.2, Q4',
+              prompt: `A student plots a straight-line graph of maximum kinetic energy <strong>E_k</strong> (y-axis) against incident light frequency <strong>f</strong> (x-axis) for a metal:<br>
+              <div class="mt-2 space-y-1 text-xs font-mono text-gray-300 bg-[#0B0E14] p-3 rounded-xl border border-[#1F2937]">
+                <div>• The line crosses the horizontal f-axis at point <strong>X</strong>.</div>
+                <div>• Extended backwards, the line crosses the vertical E_k-axis below zero at point <strong>W</strong>.</div>
+              </div>
+              <span class="inline-block mt-2">Which feature gives the work function Φ, and what does the gradient (slope) equal?</span>`,
+              options: [
+                'Work function = Intercept X;  Gradient = c',
+                'Work function = |Intercept W|;  Gradient = h (Planck’s constant)',
+                'Work function = Gradient;  Gradient = Φ',
+                'Work function = |Intercept W|;  Gradient = e'
+              ],
+              correctIndex: 1,
+              recipe: [
+                '1. Match E_k = hf − Φ to the straight-line equation y = mx + c.',
+                '2. The slope m is ALWAYS Planck’s constant h (universal for all metals!).',
+                '3. The y-intercept c is −Φ (point W), while the x-intercept (point X) is threshold frequency f₀.'
+              ],
+              wrongHint: 'Compare E_k = hf − Φ with y = mx + c: m = h (gradient) and y-intercept W = −Φ!'
+            },
+            q2: {
+              prompt: `Using the exact same E_k vs. f graph setup, the student repeats the experiment with a <strong>DIFFERENT metal that has a LARGER work function</strong>. How does the new straight line compare to the first line?`,
+              options: [
+                'Same gradient (h), shifted to the right (larger x-intercept f₀)',
+                'Steeper gradient, same x-intercept f₀',
+                'Same gradient (h), shifted to the left (smaller x-intercept f₀)',
+                'Shallower gradient, larger y-intercept'
+              ],
+              correctIndex: 0,
+              wrongHint: 'The slope is ALWAYS h (parallel line!), and a larger work function requires a higher threshold frequency f₀ (shifted right).'
+            }
+          },
+          {
+            id: '4.4',
+            title: 'Wave vs. Particle Models of Light & Matter',
+            q1: {
+              bankRef: 'Bank E.2, Q1',
+              prompt: `Three experiments are listed:<br>
+              <div class="mt-2 space-y-1 text-xs font-mono text-gray-300 bg-[#0B0E14] p-3 rounded-xl border border-[#1F2937]">
+                <div>I. Photoelectric effect</div>
+                <div>II. Davisson-Germer electron diffraction</div>
+                <div>III. Young’s double-slit experiment with light</div>
+              </div>
+              <span class="inline-block mt-2">Which experiment(s) specifically prove the <strong>WAVE behavior of MATTER</strong> (particles)?</span>`,
+              options: [
+                'II only',
+                'II and III only',
+                'I and III only',
+                'I, II and III'
+              ],
+              correctIndex: 0,
+              recipe: [
+                '1. Photoelectric effect (I) proves PARTICLE behavior of LIGHT.',
+                '2. Young’s double-slit (III) proves WAVE behavior of LIGHT.',
+                '3. Davisson-Germer (II) fires electrons (matter!) at a crystal and sees diffraction rings → WAVE behavior of MATTER.'
+              ],
+              wrongHint: 'Only electrons are MATTER here! Davisson-Germer diffracts electrons, proving matter waves.'
+            },
+            q2: {
+              prompt: `Two lasers A and B emit light of the <strong>SAME wavelength</strong>, but Laser A has greater intensity than Laser B. How is this difference explained in the wave model vs. the photon (particle) model?`,
+              options: [
+                'Wave: A has larger amplitude   |   Particle: A emits more photons per second',
+                'Wave: A has higher frequency   |   Particle: A emits higher-energy photons',
+                'Wave: A has larger amplitude   |   Particle: A emits faster photons',
+                'Wave: A has shorter wavelength   |   Particle: A emits more photons per second'
+              ],
+              correctIndex: 0,
+              wrongHint: 'Same wavelength = same frequency and same photon energy. Higher intensity means larger wave amplitude and MORE photons per second.'
+            }
+          }
+        ]
+      },
+      {
+        id: 'd3',
+        code: 'D.3',
+        title: 'Motion in Electromagnetic Fields',
+        difficultyLabel: 'Medium-Hard • Right-Hand Rule',
+        difficultyColor: 'amber',
+        cheatSummary: 'Right-Hand Slap Rule: Point your 4 fingers along Magnetic Field B (× = into screen, • = out of screen). Point your thumb along velocity v of a POSITIVE charge (or conventional current I). Your palm pushes in the direction of Force F. If the particle is NEGATIVE (electron), flip the force 180°! Parallel wires: same-direction currents ATTRACT; opposite currents REPEL.',
+        sets: [
+          {
+            id: '5.1',
+            title: 'Right-Hand Rule on a Current-Carrying Wire',
+            q1: {
+              bankRef: 'Bank D.3, Q1',
+              prompt: `A horizontal metal rod XY carries conventional current to the <strong>RIGHT</strong> (from X to Y). It sits in a uniform magnetic field directed <strong>INTO the page (×)</strong>. In what direction does the magnetic force act on the rod?`,
+              options: [
+                'Upwards (towards top of page)',
+                'Downwards (towards bottom of page)',
+                'Into the page',
+                'Out of the page'
+              ],
+              correctIndex: 0,
+              recipe: [
+                '1. Point 4 fingers of your RIGHT hand INTO the screen (along B = ×).',
+                '2. Point your right thumb to the RIGHT (along current I).',
+                '3. Look at your palm: it faces UPWARDS toward the top of the page!'
+              ],
+              wrongHint: 'Right hand: fingers INTO the screen (×), thumb RIGHT (→). Your palm faces UP!'
+            },
+            q2: {
+              prompt: `A vertical wire carries conventional current <strong>UPWARDS</strong> (towards the top of the page). It sits in a uniform magnetic field directed <strong>OUT of the page (•)</strong>. In what direction does the magnetic force act on the wire?`,
+              options: [
+                'Upwards',
+                'Downwards',
+                'To the right',
+                'To the left'
+              ],
+              correctIndex: 2,
+              wrongHint: 'Right hand: fingers OUT of the screen toward your face (•), thumb UP (↑). Your palm faces RIGHT!'
+            }
+          },
+          {
+            id: '5.2',
+            title: 'Bending a Moving Charge in a Magnetic Field',
+            q1: {
+              bankRef: 'Bank D.3, Q2',
+              prompt: `An <strong>electron (negative charge)</strong> enters a magnetic field moving to the <strong>RIGHT</strong>, and its path curves <strong>UPWARDS</strong> (towards the top of the page). What is the direction of the magnetic field?`,
+              options: [
+                'Out of the plane of the paper (•)',
+                'Into the plane of the paper (×)',
+                'Towards the right',
+                'Towards the left'
+              ],
+              correctIndex: 0,
+              recipe: [
+                '1. Because an electron is NEGATIVE, an upward force on it means a POSITIVE charge would be pushed DOWNWARDS.',
+                '2. Point right thumb RIGHT (velocity v) and face your palm DOWNWARDS.',
+                '3. Your 4 fingers naturally point OUT of the screen (•) toward you!'
+              ],
+              wrongHint: 'Remember to FLIP for a negative electron! If B were into the page (×), an electron moving right would curve DOWN.'
+            },
+            q2: {
+              prompt: `A <strong>proton (positive charge)</strong> enters a uniform magnetic field directed <strong>INTO the plane of the paper (×)</strong> while moving to the <strong>RIGHT</strong>. Which direction does the proton curve when it enters the field?`,
+              options: [
+                'Upwards (towards top of page)',
+                'Downwards (towards bottom of page)',
+                'Out of the page',
+                'Straight ahead without bending'
+              ],
+              correctIndex: 0,
+              wrongHint: 'Proton is POSITIVE (no flip needed!): right fingers INTO screen (×), thumb RIGHT (→) → palm pushes UPWARDS!'
+            }
+          },
+          {
+            id: '5.3',
+            title: 'Force Between Two Parallel Current-Carrying Wires',
+            q1: {
+              bankRef: 'Bank D.3, Q3',
+              prompt: `Wire X is above Wire Y. Conventional current in Wire X points to the <strong>RIGHT (→)</strong>. Which row gives a possible current direction in Wire Y and the resulting magnetic force acting on Wire Y?<br><span class="text-xs text-gray-400">(Rule: Same direction currents ATTRACT; opposite currents REPEL.)</span>`,
+              options: [
+                'Current in Y: →   |   Force on Y: →',
+                'Current in Y: →   |   Force on Y: ↑ (upwards towards X)',
+                'Current in Y: ←   |   Force on Y: ↑ (upwards towards X)',
+                'Current in Y: ←   |   Force on Y: →'
+              ],
+              correctIndex: 1,
+              recipe: [
+                '1. Parallel currents in the SAME direction ATTRACT each other.',
+                '2. Since Wire X is above Wire Y, attraction pulls Wire Y UPWARDS (↑) toward Wire X.',
+                '3. Therefore, Current in Y: → produces Force on Y: ↑.'
+              ],
+              wrongHint: 'Same direction currents ATTRACT! Since X is above Y, Y gets pulled UP (↑) toward X.'
+            },
+            q2: {
+              prompt: `Two vertical parallel wires P (left) and Q (right) carry currents in <strong>OPPOSITE</strong> directions: Wire P carries current <strong>UPWARDS (↑)</strong> and Wire Q carries current <strong>DOWNWARDS (↓)</strong>. What is the direction of the magnetic force acting on Wire P and on Wire Q?`,
+              options: [
+                'Force on P: Left (←)   |   Force on Q: Right (→)  [Repulsion]',
+                'Force on P: Right (→)  |   Force on Q: Left (←)   [Attraction]',
+                'Force on P: Up (↑)     |   Force on Q: Down (↓)',
+                'Zero force on both wires'
+              ],
+              correctIndex: 0,
+              wrongHint: 'Opposite currents REPEL! P is on the left so it gets pushed LEFT (←); Q is on the right so it gets pushed RIGHT (→).'
+            }
+          },
+          {
+            id: '5.4',
+            title: 'Scaling the Magnetic Force Formula (F = BIL)',
+            q1: {
+              bankRef: 'Bank D.3, Q5',
+              prompt: `A current-carrying wire is at right angles to a uniform magnetic field, experiencing a magnetic force per unit length of <strong>F / L</strong>. The length of the wire, the magnetic field strength B, and the current I are <strong>ALL DOUBLED</strong>. What is the new magnetic force per unit length?`,
+              options: [
+                'F / L',
+                '2F / L',
+                '4F / L',
+                '8F / L'
+              ],
+              correctIndex: 2,
+              recipe: [
+                '1. Write the formula for force per unit length: F / L = B × I (notice L cancels out!).',
+                '2. Doubling L does NOT change force per unit length.',
+                '3. Doubling B (×2) and doubling I (×2) gives: (2B)(2I) = 4(F / L).'
+              ],
+              wrongHint: 'Watch out for the trap! Force PER UNIT LENGTH is F/L = BI—length L is not even in the formula, so 2 × 2 = 4!'
+            },
+            q2: {
+              prompt: `A current-carrying wire is at right angles to a uniform magnetic field, experiencing a <strong>total magnetic force F</strong>. The length L of the wire is <strong>DOUBLED</strong>, the current I is <strong>TRIPLED</strong>, and the magnetic field strength B is <strong>HALVED</strong>. What is the new total magnetic force on the wire?`,
+              options: [
+                '3F',
+                '6F',
+                '1.5F',
+                '12F'
+              ],
+              correctIndex: 0,
+              wrongHint: 'Here it asks for TOTAL force F = B × I × L. Multiply the scale factors: (1/2) × (3) × (2) = 3F!'
+            }
+          }
+        ]
+      },
+      {
+        id: 'd4',
+        code: 'D.4',
+        title: 'Electromagnetic Induction (HL)',
+        difficultyLabel: 'Hardest • Flux & Lenz’s Law',
+        difficultyColor: 'rose',
+        cheatSummary: 'Magnetic flux Φ = BA cosθ counts field lines piercing a loop. Induced EMF ε = −N(ΔΦ/Δt) ONLY appears when flux is CHANGING (relative motion!). Lenz’s Law (the minus sign): nature is stubborn and ALWAYS pushes back against whatever you try to do (push a magnet in → loop repels it; pull a magnet away → loop attracts it).',
+        sets: [
+          {
+            id: '6.1',
+            title: 'Lenz’s Law: Pushing & Pulling a Magnet Near a Ring',
+            q1: {
+              bankRef: 'Bank D.4, Q1',
+              prompt: `A bar magnet (with North pole facing a hanging metal ring on the right) is moved to the <strong>RIGHT</strong> (towards the ring) and then to the <strong>LEFT</strong> (away from the ring). What is the direction of the magnetic force exerted <strong>ON the metal ring</strong> in each case?`,
+              options: [
+                'Magnet moves right: Right   |   Magnet moves left: Left',
+                'Magnet moves right: Right   |   Magnet moves left: Right',
+                'Magnet moves right: Left    |   Magnet moves left: Right',
+                'Magnet moves right: Left    |   Magnet moves left: Left'
+              ],
+              correctIndex: 0,
+              recipe: [
+                '1. Lenz’s Law = the ring ALWAYS opposes the magnet’s motion.',
+                '2. Magnet moves RIGHT (approaches ring) → ring repels it → ring gets pushed RIGHT (away).',
+                '3. Magnet moves LEFT (retreats from ring) → ring attracts it → ring gets pulled LEFT (chasing it).'
+              ],
+              wrongHint: 'Lenz’s law means the ring fights the change: it pushes away when approached (Right) and chases when left behind (Left)!'
+            },
+            q2: {
+              prompt: `A bar magnet (with <strong>South pole</strong> facing a hanging copper ring on the right) is pushed to the <strong>RIGHT</strong> (towards the ring) and then pulled to the <strong>LEFT</strong> (away from the ring). What is the direction of the magnetic force exerted <strong>ON the copper ring</strong> in each case?`,
+              options: [
+                'Magnet moves right: Left    |   Magnet moves left: Right',
+                'Magnet moves right: Right   |   Magnet moves left: Left',
+                'Magnet moves right: Right   |   Magnet moves left: Right',
+                'Zero force because copper is non-magnetic'
+              ],
+              correctIndex: 1,
+              wrongHint: 'Whether North or South faces the ring, Lenz’s Law is identical: approaching repels (Right) and retreating attracts (Left)!'
+            }
+          },
+          {
+            id: '6.2',
+            title: 'Relative Speed & Induced EMF Magnitude',
+            q1: {
+              bankRef: 'Bank D.4, Q2',
+              prompt: `A bar magnet and a conducting loop move along the same axis at the same separation distance in three cases:<br>
+              <div class="mt-2 space-y-1 text-xs font-mono text-gray-300 bg-[#0B0E14] p-3 rounded-xl border border-[#1F2937]">
+                <div>• <strong>Case K:</strong> Magnet moves right at 3v; Loop moves right at 2v (same direction)</div>
+                <div>• <strong>Case L:</strong> Magnet moves left at 2v; Loop moves right at 3v (opposite directions)</div>
+                <div>• <strong>Case M:</strong> Magnet moves right at 2v; Loop is stationary (0)</div>
+              </div>
+              <span class="inline-block mt-2">Which ranks the magnitudes of induced EMF (ε_K, ε_L, ε_M) correctly?</span>`,
+              options: [
+                'ε_K = ε_L > ε_M',
+                'ε_L > ε_K = ε_M',
+                'ε_M > ε_K > ε_L',
+                'ε_L > ε_M > ε_K'
+              ],
+              correctIndex: 3,
+              recipe: [
+                '1. Induced EMF depends ONLY on the RELATIVE speed between magnet and loop (v_rel).',
+                '2. Same direction → subtract speeds: v_K = 3v − 2v = 1v. Stationary → v_M = 2v − 0 = 2v.',
+                '3. Opposite directions → add speeds: v_L = 2v + 3v = 5v. Ranking: 5v > 2v > 1v → ε_L > ε_M > ε_K.'
+              ],
+              wrongHint: 'Find the relative speed in each case: same direction = subtract (3v − 2v = 1v), opposite = add (2v + 3v = 5v)!'
+            },
+            q2: {
+              prompt: `A bar magnet and a conducting loop move along the same axis in three cases:<br>
+              <div class="mt-2 space-y-1 text-xs font-mono text-gray-300 bg-[#0B0E14] p-3 rounded-xl border border-[#1F2937]">
+                <div>• <strong>Case X:</strong> Magnet moves right at 4v; Loop moves right at 4v (same direction)</div>
+                <div>• <strong>Case Y:</strong> Magnet moves right at 2v; Loop moves left at 2v (opposite directions)</div>
+                <div>• <strong>Case Z:</strong> Magnet is stationary (0); Loop moves left at 3v</div>
+              </div>
+              <span class="inline-block mt-2">Which ranks the magnitudes of induced EMF (ε_X, ε_Y, ε_Z) from largest to smallest?</span>`,
+              options: [
+                'ε_X > ε_Y > ε_Z',
+                'ε_Y > ε_Z > ε_X  (with ε_X = 0)',
+                'ε_Z > ε_Y > ε_X',
+                'ε_Y = ε_X > ε_Z'
+              ],
+              correctIndex: 1,
+              wrongHint: 'Relative speeds: Case X = 4v − 4v = 0 (zero EMF!); Case Y = 2v + 2v = 4v; Case Z = 3v. So Y > Z > X!'
+            }
+          },
+          {
+            id: '6.3',
+            title: 'Change in Magnetic Flux Linkage When Flipping a Loop',
+            q1: {
+              bankRef: 'Bank D.4, Q3',
+              prompt: `A single loop (N = 1) of area <strong>5.0 cm²</strong> (= 5.0 × 10⁻⁴ m²) sits face-on in a uniform magnetic field of <strong>10 mT</strong> (= 0.010 T). The loop rotates around its diameter with a full rotation period of <strong>4.0 s</strong>. What is the magnitude of the change in magnetic flux linkage ΔΦ after <strong>2.0 s</strong> (half a rotation, 180° flip)?`,
+              options: [
+                '0',
+                '0.50 μWb',
+                '5.0 μWb',
+                '10 μWb'
+              ],
+              correctIndex: 3,
+              recipe: [
+                '1. Initial flux: Φ₁ = +BA = (0.010 T)(5.0 × 10⁻⁴ m²) = +5.0 × 10⁻⁶ Wb (+5.0 μWb).',
+                '2. After 2.0 s (half of 4.0 s), the loop flips 180° upside down, so Φ₂ = −BA = −5.0 μWb (NOT zero!).',
+                '3. Magnitude of change: |ΔΦ| = |−5.0 − (+5.0)| = 2BA = 10 μWb.'
+              ],
+              wrongHint: 'Classic IB trap! Flipping 180° reverses flux from +BA to −BA, so the total change is 2BA (not 0 or BA)!'
+            },
+            q2: {
+              prompt: `A coil of <strong>N = 10 turns</strong> and area <strong>2.0 × 10⁻³ m²</strong> sits face-on in a uniform magnetic field of <strong>0.050 T</strong>. The coil rotates with a full period of <strong>6.0 s</strong>. What is the magnitude of the change in magnetic flux linkage <strong>NΔΦ</strong> after <strong>3.0 s</strong> (half a rotation, 180° flip)?`,
+              options: [
+                '0',
+                '1.0 × 10⁻⁴ Wb',
+                '1.0 × 10⁻³ Wb',
+                '2.0 × 10⁻³ Wb'
+              ],
+              correctIndex: 3,
+              wrongHint: 'Compute N × B × A = 10 × 0.050 × 2.0 × 10⁻³ = 1.0 × 10⁻³ Wb, then DOUBLE it (2NBA) for a 180° flip!'
+            }
+          },
+          {
+            id: '6.4',
+            title: 'Motional EMF & Power Output of a Moving Rod',
+            q1: {
+              bankRef: 'Bank D.4, Q4',
+              prompt: `A conducting rod of length <strong>L</strong> moves at constant speed <strong>v</strong> perpendicular to a uniform magnetic field <strong>B</strong>, connected to a bulb of resistance <strong>R</strong>. Given induced EMF <strong>ε = BvL</strong> and electrical power <strong>P = ε² / R</strong>, what is the output power of the bulb?`,
+              options: [
+                'BvL / R',
+                'B²v²L² / R',
+                'B²v²L² / R²',
+                'zero'
+              ],
+              correctIndex: 1,
+              recipe: [
+                '1. Start with the motional EMF formula: ε = BvL.',
+                '2. Substitute ε into the electrical power formula P = ε² / R.',
+                '3. Square the top only: P = (BvL)² / R = B²v²L² / R.'
+              ],
+              wrongHint: 'Square ε = BvL to get B²v²L², then divide by R (do NOT square R!).'
+            },
+            q2: {
+              prompt: `A conducting rod of length <strong>0.50 m</strong> moves at a constant speed of <strong>4.0 m/s</strong> perpendicular to a uniform magnetic field of <strong>0.80 T</strong>, connected to a resistor of <strong>2.0 Ω</strong>. Calculate (i) the induced EMF ε and (ii) the power dissipated in the resistor.`,
+              options: [
+                'ε = 1.6 V,   P = 1.28 W',
+                'ε = 1.6 V,   P = 0.80 W',
+                'ε = 0.80 V,   P = 0.32 W',
+                'ε = 3.2 V,   P = 5.12 W'
+              ],
+              correctIndex: 0,
+              wrongHint: 'First calculate ε = BvL = 0.80 × 4.0 × 0.50 = 1.6 V. Then calculate P = ε² / R = (1.6)² / 2.0 = 1.28 W!'
+            }
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // STATE MANAGEMENT (PERSISTED IN LOCALSTORAGE)
+    // =========================================================================
+    const STORAGE_KEY = 'ib_phys_hl_paired_state_v1';
+
+    let appState = {
+      activeTopicId: 'e1',
+      filterUnfinished: false,
+      cheatOpen: { e1: true, e4: true, e3: true, e2: true, d3: true, d4: true },
+      answers: {}, // key: "1.1_q1" or "1.1_q2" -> selected option index
+      revealedRecipes: {} // key: "1.1" -> boolean
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Could not load saved state:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Could not save state:', e);
+      }
+    }
+
+    // =========================================================================
+    // HELPER FUNCTIONS
+    // =========================================================================
+    function isQuestionCorrect(setObj, qKey) {
+      const selected = appState.answers[`${setObj.id}_${qKey}`];
+      return selected !== undefined && selected === setObj[qKey].correctIndex;
+    }
+
+    function isSetMastered(setObj) {
+      return isQuestionCorrect(setObj, 'q1') && isQuestionCorrect(setObj, 'q2');
+    }
+
+    function getTopicStats(topic) {
+      let mastered = 0;
+      topic.sets.forEach(s => {
+        if (isSetMastered(s)) mastered++;
+      });
+      return { mastered, total: topic.sets.length };
+    }
+
+    function getTotalStats() {
+      let mastered = 0;
+      let total = 0;
+      TOPICS.forEach(t => {
+        const st = getTopicStats(t);
+        mastered += st.mastered;
+        total += st.total;
+      });
+      return { mastered, total };
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+      }, 2400);
+    }
+
+    function copyGeminiPrompt(setId, setTitle) {
+      const text = `Explain Set ${setId} (${setTitle}) Q1 step by step in plain English so I can solve Q2 myself.`;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copied prompt for Set ${setId} Q1!`);
+      } catch (err) {
+        showToast('Press Ctrl+C to copy prompt');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // INTERACTION HANDLERS
+    // =========================================================================
+    function selectTopic(topicId) {
+      appState.activeTopicId = topicId;
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleFilter() {
+      appState.filterUnfinished = !appState.filterUnfinished;
+      saveState();
+      renderAll();
+    }
+
+    function toggleCheatCard(topicId) {
+      appState.cheatOpen[topicId] = !appState.cheatOpen[topicId];
+      saveState();
+      renderTopicHeader();
+    }
+
+    function toggleRecipe(setId) {
+      appState.revealedRecipes[setId] = !appState.revealedRecipes[setId];
+      saveState();
+      renderSets();
+    }
+
+    function handleOptionClick(setId, qKey, optionIdx) {
+      const storageKey = `${setId}_${qKey}`;
+      appState.answers[storageKey] = optionIdx;
+      saveState();
+
+      // Re-render UI cleanly
+      renderHeaderProgress();
+      renderNavigation();
+      renderSets();
+
+      // Trigger subtle shake if wrong
+      const topic = TOPICS.find(t => t.id === appState.activeTopicId);
+      const setObj = topic.sets.find(s => s.id === setId);
+      if (optionIdx !== setObj[qKey].correctIndex) {
+        const btn = document.getElementById(`opt-${setId}-${qKey}-${optionIdx}`);
+        if (btn) {
+          btn.classList.remove('animate-shake');
+          void btn.offsetWidth;
+          btn.classList.add('animate-shake');
+        }
+      } else if (isSetMastered(setObj)) {
+        showToast(`Set ${setId} Mastered! 🔥`);
+      }
+    }
+
+    function revealAnswer(setId, qKey) {
+      const topic = TOPICS.find(t => t.id === appState.activeTopicId);
+      const setObj = topic.sets.find(s => s.id === setId);
+      handleOptionClick(setId, qKey, setObj[qKey].correctIndex);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function resetAllProgress() {
+      appState.answers = {};
+      appState.revealedRecipes = {};
+      saveState();
+      closeModal('reset-modal');
+      renderAll();
+      showToast('All progress cleared for a fresh run!');
+    }
+
+    // =========================================================================
+    // RENDER FUNCTIONS
+    // =========================================================================
+    function renderHeaderProgress() {
+      const { mastered, total } = getTotalStats();
+      const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+      document.getElementById('header-progress-text').textContent = `${mastered} / ${total} Sets Mastered`;
+      document.getElementById('header-progress-bar').style.width = `${pct}%`;
+
+      const filterBtn = document.getElementById('filter-toggle-btn');
+      const filterLabel = document.getElementById('filter-label');
+      if (appState.filterUnfinished) {
+        filterBtn.classList.add('border-cyan-500/50', 'bg-cyan-500/15', 'text-cyan-300');
+        filterBtn.classList.remove('bg-[#131822]', 'text-gray-300');
+        filterLabel.textContent = 'Unfinished Only';
+      } else {
+        filterBtn.classList.remove('border-cyan-500/50', 'bg-cyan-500/15', 'text-cyan-300');
+        filterBtn.classList.add('bg-[#131822]', 'text-gray-300');
+        filterLabel.textContent = 'Show All';
+      }
+    }
+
+    function renderNavigation() {
+      const desktopNav = document.getElementById('desktop-sidebar-nav');
+      const mobileTabs = document.getElementById('mobile-topic-tabs');
+
+      desktopNav.innerHTML = TOPICS.map((t, idx) => {
+        const isActive = t.id === appState.activeTopicId;
+        const { mastered, total } = getTopicStats(t);
+        const isComplete = mastered === total;
+        const pct = Math.round((mastered / total) * 100);
+
+        return `
+          <button onclick="selectTopic('${t.id}')" class="w-full text-left p-3 rounded-xl border transition-all duration-150 ${
+            isActive
+              ? 'bg-[#131822] border-cyan-500/50 shadow-lg shadow-cyan-500/5'
+              : 'bg-transparent border-transparent hover:bg-[#131822]/60 hover:border-[#1F2937]'
+          }">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2 py-0.5 rounded-md font-mono text-xs font-bold ${
+                  isActive ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30' : 'bg-[#131822] text-gray-400 border border-[#1F2937]'
+                }">${t.code}</span>
+                <span class="text-sm font-semibold truncate ${isActive ? 'text-white' : 'text-gray-300'}">${t.title}</span>
+              </div>
+              <span class="text-xs font-mono shrink-0 ${isComplete ? 'text-emerald-400 font-bold' : 'text-gray-500'}">
+                ${isComplete ? '✓' : `${mastered}/${total}`}
+              </span>
+            </div>
+            <div class="mt-2.5 w-full h-1.5 bg-[#0B0E14] rounded-full overflow-hidden border border-[#1F2937]/80">
+              <div class="h-full transition-all duration-300 ${isComplete ? 'bg-emerald-400' : 'bg-cyan-400'}" style="width: ${pct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      mobileTabs.innerHTML = TOPICS.map(t => {
+        const isActive = t.id === appState.activeTopicId;
+        const { mastered, total } = getTopicStats(t);
+        const isComplete = mastered === total;
+        return `
+          <button onclick="selectTopic('${t.id}')" class="shrink-0 px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition ${
+            isActive
+              ? 'bg-cyan-500/15 border-cyan-500/50 text-cyan-300'
+              : 'bg-[#131822] border-[#1F2937] text-gray-400 hover:text-gray-200'
+          }">
+            <span class="font-mono">${t.code}</span>
+            <span class="truncate max-w-[110px]">${t.title}</span>
+            <span class="font-mono text-[10px] px-1.5 py-0.2 rounded-full ${
+              isComplete ? 'bg-emerald-500/20 text-emerald-300' : 'bg-[#0B0E14] text-gray-400'
+            }">${mastered}/${total}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderTopicHeader() {
+      const topic = TOPICS.find(t => t.id === appState.activeTopicId);
+      const { mastered, total } = getTopicStats(topic);
+      const isOpen = !!appState.cheatOpen[topic.id];
+
+      const badgeColors = {
+        emerald: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+        cyan: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+        amber: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        rose: 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+      };
+
+      document.getElementById('topic-header-container').innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold bg-[#131822] text-cyan-400 border border-[#1F2937]">
+                TOPIC ${topic.code}
+              </span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold border ${badgeColors[topic.difficultyColor]}">
+                ${topic.difficultyLabel}
+              </span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-mono bg-[#131822] text-gray-300 border border-[#1F2937]">
+                ${mastered} / ${total} Sets Done
+              </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-2">${topic.title}</h1>
+          </div>
+        </div>
+
+        <!-- Collapsible Plain-English Cheat Card -->
+        <div class="rounded-2xl bg-[#131822] border border-[#1F2937] overflow-hidden shadow-lg">
+          <button onclick="toggleCheatCard('${topic.id}')" class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between text-left hover:bg-[#19202D]/60 transition">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 text-xs font-bold">⚡</span>
+              <span class="font-bold text-sm text-gray-100">Plain-English Cheat Card</span>
+              <span class="hidden sm:inline text-xs text-gray-500">• Read in 15 seconds before starting</span>
+            </div>
+            <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          ${isOpen ? `
+            <div class="px-4 sm:px-5 pb-4 pt-1 border-t border-[#1F2937]/70 text-sm text-gray-300 leading-relaxed animate-reveal">
+              ${topic.cheatSummary}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderQuestionCard(setObj, qKey) {
+      const isQ1 = qKey === 'q1';
+      const qData = setObj[qKey];
+      const selectedIdx = appState.answers[`${setObj.id}_${qKey}`];
+      const hasAnswered = selectedIdx !== undefined;
+      const isCorrect = hasAnswered && selectedIdx === qData.correctIndex;
+      const recipeVisible = isQ1 && !!appState.revealedRecipes[setObj.id];
+
+      const letters = ['A', 'B', 'C', 'D'];
+
+      const accentBorder = isQ1
+        ? 'border-cyan-500/30 hover:border-cyan-500/50'
+        : 'border-emerald-500/30 hover:border-emerald-500/50';
+
+      const headerBg = isQ1
+        ? 'bg-gradient-to-r from-cyan-500/10 to-transparent border-b border-cyan-500/20'
+        : 'bg-gradient-to-r from-emerald-500/10 to-transparent border-b border-emerald-500/20';
+
+      return `
+        <div class="rounded-2xl bg-[#131822] border ${accentBorder} flex flex-col justify-between transition-all duration-200 shadow-xl overflow-hidden">
+          <div>
+            <!-- Card Top Header -->
+            <div class="px-4 sm:px-5 py-3.5 ${headerBg} flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full ${isQ1 ? 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.6)]' : 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]'}"></span>
+                <span class="font-bold text-xs sm:text-sm tracking-wide uppercase ${isQ1 ? 'text-cyan-300' : 'text-emerald-300'}">
+                  ${isQ1 ? 'Question 1 • Learn the Logic' : 'Question 2 • Your Solo Twin'}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  Calculator Allowed
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium ${
+                  isQ1
+                    ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
+                    : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                }">
+                  ${isQ1 ? qData.bankRef : 'Exact Same Steps'}
+                </span>
+              </div>
+            </div>
+
+            <!-- Question Body -->
+            <div class="p-4 sm:p-5">
+              <div class="text-sm sm:text-[15px] text-gray-100 leading-relaxed">
+                ${qData.prompt}
+              </div>
+
+              <!-- Multiple Choice Options -->
+              <div class="mt-4 space-y-2.5">
+                ${qData.options.map((optText, idx) => {
+                  const isThisSelected = selectedIdx === idx;
+                  const isThisCorrect = idx === qData.correctIndex;
+
+                  let btnClasses = 'bg-[#0B0E14] border-[#1F2937] text-gray-200 hover:bg-[#19202D] hover:border-gray-600';
+                  let badgeClasses = 'bg-[#131822] text-gray-400 border-[#1F2937]';
+                  let statusIcon = '';
+
+                  if (hasAnswered) {
+                    if (isThisSelected && isThisCorrect) {
+                      btnClasses = 'bg-emerald-500/15 border-emerald-500 text-emerald-100 shadow-md shadow-emerald-500/10';
+                      badgeClasses = 'bg-emerald-500 text-[#0B0E14] border-emerald-400 font-extrabold';
+                      statusIcon = `<svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+                    } else if (isThisSelected && !isThisCorrect) {
+                      btnClasses = 'bg-rose-500/15 border-rose-500/80 text-rose-200';
+                      badgeClasses = 'bg-rose-500 text-white border-rose-400 font-extrabold';
+                      statusIcon = `<svg class="w-4 h-4 text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+                    } else if (isCorrect && isThisCorrect) {
+                      btnClasses = 'bg-emerald-500/15 border-emerald-500 text-emerald-100';
+                      badgeClasses = 'bg-emerald-500 text-[#0B0E14] border-emerald-400 font-extrabold';
+                    }
+                  }
+
+                  return `
+                    <button
+                      id="opt-${setObj.id}-${qKey}-${idx}"
+                      onclick="handleOptionClick('${setObj.id}', '${qKey}', ${idx})"
+                      class="w-full text-left p-3 rounded-xl border transition-all duration-150 flex items-center justify-between gap-3 group ${btnClasses}"
+                    >
+                      <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-7 h-7 rounded-lg border flex items-center justify-center font-mono text-xs shrink-0 transition ${badgeClasses}">
+                          ${letters[idx]}
+                        </span>
+                        <span class="text-xs sm:text-sm font-medium leading-snug">${optText}</span>
+                      </div>
+                      ${statusIcon}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Instant Feedback Banner -->
+              ${hasAnswered ? `
+                <div class="mt-3.5 p-3 rounded-xl border text-xs leading-relaxed animate-reveal ${
+                  isCorrect
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                    : 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+                }">
+                  ${isCorrect
+                    ? `<strong>✓ Spot on!</strong> ${isQ1 ? 'Now lock in the exact same logic on Question 2 to your right.' : 'Set mastered! Move on to the next pair.'}`
+                    : `<div class="flex items-center justify-between gap-2">
+                         <span><strong>Not quite:</strong> ${qData.wrongHint}</span>
+                         <button onclick="revealAnswer('${setObj.id}', '${qKey}')" class="shrink-0 underline font-semibold text-rose-300 hover:text-white">Show Answer</button>
+                       </div>`
+                  }
+                </div>
+              ` : ''}
+
+              <!-- Step-by-Step Recipe Reveal Box (Q1 Only) -->
+              ${recipeVisible ? `
+                <div class="mt-3.5 p-3.5 rounded-xl bg-cyan-950/30 border border-cyan-500/30 text-xs text-cyan-100 space-y-1.5 animate-reveal">
+                  <div class="font-bold uppercase tracking-wider text-cyan-400 text-[11px] mb-1">3-Line Solving Recipe (Use this exact logic for Q2):</div>
+                  ${qData.recipe.map(line => `<div class="leading-relaxed">${line}</div>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Card Footer Actions -->
+          <div class="px-4 sm:px-5 py-3 bg-[#0B0E14]/60 border-t border-[#1F2937] flex flex-wrap items-center justify-between gap-2">
+            ${isQ1 ? `
+              <button onclick="toggleRecipe('${setObj.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${
+                recipeVisible
+                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+                  : 'bg-[#131822] hover:bg-[#19202D] text-cyan-400 border border-[#1F2937]'
+              }">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                </svg>
+                <span>${recipeVisible ? 'Hide Solving Recipe' : 'Step-by-Step Recipe'}</span>
+              </button>
+
+              <button onclick="copyGeminiPrompt('${setObj.id}', '${setObj.title.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#131822] hover:bg-[#19202D] text-gray-300 hover:text-white border border-[#1F2937] transition flex items-center gap-1.5" title="Copy prompt to ask Gemini in chat">
+                <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+                <span>Copy Prompt for Gemini</span>
+              </button>
+            ` : `
+              <span class="text-[11px] text-gray-400">Apply the exact same recipe from Q1 — zero extra steps.</span>
+              ${!isCorrect ? `
+                <button onclick="revealAnswer('${setObj.id}', 'q2')" class="text-xs font-medium text-gray-400 hover:text-emerald-400 transition">
+                  Reveal Answer
+                </button>
+              ` : `
+                <span class="text-xs font-bold text-emerald-400 font-mono">✓ SOLVED</span>
+              `}
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSets() {
+      const topic = TOPICS.find(t => t.id === appState.activeTopicId);
+      const container = document.getElementById('sets-container');
+
+      const visibleSets = appState.filterUnfinished
+        ? topic.sets.filter(s => !isSetMastered(s))
+        : topic.sets;
+
+      if (visibleSets.length === 0) {
+        container.innerHTML = `
+          <div class="p-10 rounded-2xl bg-[#131822] border border-emerald-500/30 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto text-xl">🏆</div>
+            <h3 class="text-lg font-bold text-white">All Sets in ${topic.code} Mastered!</h3>
+            <p class="text-sm text-gray-400 max-w-md mx-auto">You crushed every paired set in this topic. Switch off "Unfinished Only" to review them, or move on to the next topic.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = visibleSets.map(setObj => {
+        const mastered = isSetMastered(setObj);
+        return `
+          <section class="space-y-3">
+            <!-- Set Section Header -->
+            <div class="flex items-center justify-between gap-3 px-1">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold ${
+                  mastered
+                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                    : 'bg-[#131822] text-gray-300 border border-[#1F2937]'
+                }">SET ${setObj.id}</span>
+                <h2 class="text-base sm:text-lg font-bold text-white">${setObj.title}</h2>
+              </div>
+              ${mastered ? `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  <span>Pair Mastered</span>
+                </span>
+              ` : `
+                <span class="text-xs font-mono text-gray-500 hidden sm:inline">2 Questions • Identical Logic</span>
+              `}
+            </div>
+
+            <!-- Side-by-side Paired Cards Grid -->
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+              ${renderQuestionCard(setObj, 'q1')}
+              ${renderQuestionCard(setObj, 'q2')}
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    function renderBottomNav() {
+      const currentIndex = TOPICS.findIndex(t => t.id === appState.activeTopicId);
+      const prevTopic = currentIndex > 0 ? TOPICS[currentIndex - 1] : null;
+      const nextTopic = currentIndex < TOPICS.length - 1 ? TOPICS[currentIndex + 1] : null;
+
+      document.getElementById('bottom-nav-container').innerHTML = `
+        <div>
+          ${prevTopic ? `
+            <button onclick="selectTopic('${prevTopic.id}')" class="px-4 py-2.5 rounded-xl bg-[#131822] hover:bg-[#19202D] border border-[#1F2937] text-xs sm:text-sm font-semibold text-gray-300 hover:text-white transition flex items-center gap-2">
+              <span>←</span>
+              <span>${prevTopic.code} ${prevTopic.title}</span>
+            </button>
+          ` : '<div></div>'}
+        </div>
+        <div>
+          ${nextTopic ? `
+            <button onclick="selectTopic('${nextTopic.id}')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500/20 to-emerald-500/20 hover:from-cyan-500/30 hover:to-emerald-500/30 border border-cyan-500/40 text-xs sm:text-sm font-bold text-white transition flex items-center gap-2 shadow-lg">
+              <span>Next: ${nextTopic.code} ${nextTopic.title}</span>
+              <span>→</span>
+            </button>
+          ` : `
+            <div class="px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs sm:text-sm font-bold text-emerald-300">
+              🎉 Final Topic Reached!
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      renderHeaderProgress();
+      renderNavigation();
+      renderTopicHeader();
+      renderSets();
+      renderBottomNav();
+    }
+
+    // Boot app
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
